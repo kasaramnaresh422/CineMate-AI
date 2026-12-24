@@ -1,0 +1,22 @@
+{
+  "name": "cinemate-ai",
+  "main": "./cloudflare/worker.js",
+  "compatibility_date": "2026-12-24",
+  "assets": {
+    "directory": "./frontend/dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
+    "not_found_handling": "single-page-application"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cinemate-ai",
+      "database_id": "b5bbaba0-a5c1-4b77-88e3-a8a3d1b31490",
+      "migrations_dir": "./backend/migrations"
+    }
+  ],
+  "vars": {
+    "OPENAI_MODEL": "gpt-4o-mini"
+  }
+}

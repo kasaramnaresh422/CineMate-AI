@@ -3,3 +3,9 @@ backend/__pycache__/
 backend/cinemate.db
 frontend/node_modules/
 frontend/dist/
+.venv/
+.venv-workers/
+.wrangler/
+.dev.vars*
+**/.env
+**/.env.*

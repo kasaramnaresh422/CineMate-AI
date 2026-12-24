@@ -43,6 +43,35 @@ npm run dev
 
 Open the URL printed by Vite (normally `http://localhost:5173`).
 
+## Deploy to Cloudflare
+
+The Cloudflare Worker serves the built Vite frontend and its API together. It mirrors the local FastAPI endpoints, while D1 stores movies, showtimes, seats, and mock bookings.
+
+Requirement: Node.js 18+.
+
+1. Sign in to Cloudflare with Wrangler:
+
+   ```powershell
+   npx wrangler login
+   ```
+
+2. Create the D1 database and copy its `database_id` into `wrangler.jsonc`:
+
+   ```powershell
+   npx wrangler d1 create cinemate-ai
+   ```
+
+3. Apply the schema and seed demo data, build the frontend, then deploy:
+
+   ```powershell
+   npx wrangler d1 migrations apply cinemate-ai --remote
+   npm --prefix frontend install
+   npm --prefix frontend run build
+   npx wrangler deploy
+   ```
+
+Wrangler prints the public `workers.dev` URL after deployment. To enable the optional LLM assistant, set its API key as a Worker secret with `npx wrangler secret put OPENAI_API_KEY`. Without it, the local assistant and knowledge retrieval remain available.
+
 ## Optional LLM setup
 
 Set `OPENAI_API_KEY` and, optionally, `OPENAI_MODEL` in the environment where the API runs. The backend uses the OpenAI-compatible `/v1/chat/completions` endpoint and supports tool calls for searching showtimes and retrieving knowledge documents.
@@ -58,7 +87,7 @@ Do not commit API keys. When `OPENAI_API_KEY` is absent, the backend uses a loca
 ## Demo notes
 
 - All listings, prices, showtimes, and policies are sample data.
-- Bookings are stored locally and do not charge a payment method.
+- Local bookings are stored in SQLite; deployed bookings are stored in Cloudflare D1. Neither flow charges a payment method.
 - Seat availability is updated when a booking is confirmed.
 - RAG uses a small local knowledge base and lexical relevance ranking; it is intended as an easy-to-run demo, not production-scale semantic search.
 - The assistant only searches the local demo catalog. Do not rely on it for real-world showtimes or policies.
